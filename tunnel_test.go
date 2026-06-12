@@ -71,6 +71,20 @@ func TestNewRejectsInvalidConfig(t *testing.T) {
 	}
 }
 
+func TestNewAcceptsSupportedProtocols(t *testing.T) {
+	for _, protocol := range []string{ProtocolQUIC, ProtocolHTTP2, ProtocolAuto} {
+		t.Run(protocol, func(t *testing.T) {
+			tunnel, err := New(Config{Protocol: protocol})
+			if err != nil {
+				t.Fatalf("New() error = %v", err)
+			}
+			if tunnel.cfg.Protocol != protocol {
+				t.Fatalf("Protocol = %q, want %q", tunnel.cfg.Protocol, protocol)
+			}
+		})
+	}
+}
+
 func TestStartRejectsConcurrentRun(t *testing.T) {
 	tunnel := newTestTunnel(t, ShutdownGraceful)
 	release := make(chan struct{})

@@ -65,6 +65,17 @@ const (
 	libraryVersion = "quicktunnel-go/1.0"
 )
 
+const (
+	// ProtocolAuto lets cloudflared choose the edge protocol.
+	ProtocolAuto = "auto"
+
+	// ProtocolQUIC uses QUIC for edge connections.
+	ProtocolQUIC = "quic"
+
+	// ProtocolHTTP2 uses HTTP/2 for edge connections.
+	ProtocolHTTP2 = "http2"
+)
+
 // ShutdownMode controls how the tunnel handles in-flight requests on Stop/ctx cancel.
 type ShutdownMode int
 
@@ -116,7 +127,7 @@ func (c *Config) withDefaults() Config {
 		out.GracePeriod = defaultGrace
 	}
 	if out.Protocol == "" {
-		out.Protocol = "quic"
+		out.Protocol = ProtocolQUIC
 	}
 	if out.Log == nil {
 		nop := zerolog.Nop()
@@ -160,7 +171,7 @@ func validateConfig(cfg Config) error {
 		return fmt.Errorf("invalid shutdown mode %d", cfg.Mode)
 	}
 	switch cfg.Protocol {
-	case "auto", "quic", "http2":
+	case ProtocolAuto, ProtocolQUIC, ProtocolHTTP2:
 	default:
 		return fmt.Errorf("invalid protocol %q", cfg.Protocol)
 	}

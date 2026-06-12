@@ -19,6 +19,7 @@ go get github.com/lib-x/cf-quicktunnel
 ```go
 t, err := quicktunnel.New(quicktunnel.Config{
     LocalAddr: "http://localhost:8080",
+    Protocol:  quicktunnel.ProtocolQUIC, // or ProtocolHTTP2 / ProtocolAuto
 })
 
 ctx, cancel := context.WithCancel(context.Background())
@@ -45,6 +46,14 @@ t.Stop(0)      // graceful shutdown (uses GracePeriod from config)
 | `Mode` | `ShutdownGraceful` | `ShutdownGraceful` or `ShutdownImmediate` |
 | `Protocol` | `"quic"` | `"quic"`, `"http2"`, or `"auto"` |
 | `Log` | discard | `*zerolog.Logger` for tunnel internals |
+
+Use the exported protocol constants instead of spelling strings in callers:
+
+```go
+quicktunnel.ProtocolQUIC
+quicktunnel.ProtocolHTTP2
+quicktunnel.ProtocolAuto
+```
 
 ## Shutdown modes
 
@@ -73,6 +82,14 @@ See [`examples/basic`](examples/basic/main.go) for a fixed-port demo and
 [`examples/proxy`](examples/proxy/main.go) for the full in-process handler
 pattern.
 
+Both examples accept a protocol flag:
+
+```bash
+go run ./examples/basic -protocol quic
+go run ./examples/basic -protocol http2
+go run ./examples/proxy -protocol auto
+```
+
 ## Tests
 
 Default tests avoid external network calls:
@@ -86,7 +103,8 @@ a Quick Tunnel, fetches the temporary public URL, and verifies that a request
 through Cloudflare reaches the local server:
 
 ```bash
-QUICKTUNNEL_INTEGRATION=1 go test -run TestQuickTunnelForwardsHTTP -v
+QUICKTUNNEL_INTEGRATION=1 QUICKTUNNEL_PROTOCOL=quic go test -run TestQuickTunnelForwardsHTTP -v
+QUICKTUNNEL_INTEGRATION=1 QUICKTUNNEL_PROTOCOL=http2 go test -run TestQuickTunnelForwardsHTTP -v
 ```
 
 ## Caveats

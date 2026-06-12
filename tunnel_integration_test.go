@@ -29,6 +29,10 @@ func TestQuickTunnelForwardsHTTP(t *testing.T) {
 	if os.Getenv("QUICKTUNNEL_INTEGRATION") != "1" {
 		t.Skip("set QUICKTUNNEL_INTEGRATION=1 to create a real trycloudflare.com tunnel")
 	}
+	protocol := os.Getenv("QUICKTUNNEL_PROTOCOL")
+	if protocol == "" {
+		protocol = ProtocolQUIC
+	}
 
 	token := fmt.Sprintf("quicktunnel-%d", time.Now().UnixNano())
 	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -48,6 +52,7 @@ func TestQuickTunnelForwardsHTTP(t *testing.T) {
 		GracePeriod:   2 * time.Second,
 		Mode:          ShutdownImmediate,
 		Log:           &logger,
+		Protocol:      protocol,
 	})
 	if err != nil {
 		t.Fatalf("New() error = %v", err)

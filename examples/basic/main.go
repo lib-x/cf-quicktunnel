@@ -8,6 +8,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"net/http"
 	"os"
@@ -19,13 +20,17 @@ import (
 )
 
 func main() {
+	listenAddr := flag.String("listen", "127.0.0.1:8080", "local HTTP listen address")
+	protocol := flag.String("protocol", quicktunnel.ProtocolQUIC, "edge protocol: quic, http2, or auto")
+	flag.Parse()
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "Hello from quicktunnel! path=%s\n", r.URL.Path)
 	})
 
 	server := &http.Server{
-		Addr:    "127.0.0.1:8080",
+		Addr:    *listenAddr,
 		Handler: mux,
 	}
 	serverErr := make(chan error, 1)
@@ -37,10 +42,10 @@ func main() {
 	}()
 
 	t, err := quicktunnel.New(quicktunnel.Config{
-		LocalAddr:     "http://" + server.Addr,
-		HAConnections: 4,
-		GracePeriod:   30 * time.Second,
-		Mode:          quicktunnel.ShutdownGraceful,
+		LocalAddr:   "http://" + server.Addr,
+		GracePeriod: 30 * time.Second,
+		Mode:        quicktunnel.ShutdownGraceful,
+		Protocol:    *protocol,
 	})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "quicktunnel.New:", err)

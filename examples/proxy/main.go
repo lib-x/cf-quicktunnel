@@ -9,6 +9,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"net"
 	"net/http"
@@ -21,6 +22,9 @@ import (
 )
 
 func main() {
+	protocol := flag.String("protocol", quicktunnel.ProtocolQUIC, "edge protocol: quic, http2, or auto")
+	flag.Parse()
+
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "listen:", err)
@@ -42,9 +46,9 @@ func main() {
 	}()
 
 	t, err := quicktunnel.New(quicktunnel.Config{
-		LocalAddr:     addr,
-		HAConnections: 2, // fewer connections for lightweight use
-		GracePeriod:   10 * time.Second,
+		LocalAddr:   addr,
+		GracePeriod: 10 * time.Second,
+		Protocol:    *protocol,
 	})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
